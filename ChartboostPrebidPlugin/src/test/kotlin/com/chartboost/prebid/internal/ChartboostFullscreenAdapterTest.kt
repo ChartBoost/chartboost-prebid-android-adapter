@@ -484,12 +484,6 @@ class ChartboostFullscreenAdapterTest {
         verify { listener.onUserEarnedReward() }
     }
 
-    @Test
-    fun `an impression reaches no Prebid listener`() {
-        readyAdapter().onImpressionRecorded(ad)
-        verify(exactly = 0) { listener.onInterstitialDisplayed() }
-    }
-
     // endregion
 
     // region reward

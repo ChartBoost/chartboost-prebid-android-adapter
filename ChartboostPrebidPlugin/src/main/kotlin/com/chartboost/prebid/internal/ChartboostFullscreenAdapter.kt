@@ -141,10 +141,6 @@ internal class ChartboostFullscreenAdapter(
         ad = null
     }
 
-    override fun onImpressionRecorded(ad: FullscreenAd) = mainThread.execute {
-        ad.auctionId.takeIf { it.isNotBlank() }?.let { PluginLog.d("fullscreen impression recorded, Chartboost auctionId=$it") }
-    }
-
     override fun onAdClicked(ad: FullscreenAd) = mainThread.execute {
         listener.onInterstitialClicked()
         eventListener?.onAdClicked(adFormat)

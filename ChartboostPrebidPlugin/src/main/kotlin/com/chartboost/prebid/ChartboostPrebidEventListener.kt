@@ -24,9 +24,9 @@ public interface ChartboostPrebidEventListener {
     public fun onAdLoaded(format: ChartboostAdFormat) {}
 
     /**
-     * The ad became visible. Fired on the Chartboost show event for [ChartboostAdFormat.INTERSTITIAL] and
-     * [ChartboostAdFormat.REWARDED], and on the first recorded impression for [ChartboostAdFormat.BANNER],
-     * which has no separate show signal. Account for that in display-timing metrics.
+     * Fired when the Chartboost show succeeds for [ChartboostAdFormat.INTERSTITIAL] and
+     * [ChartboostAdFormat.REWARDED], and when a [ChartboostAdFormat.BANNER] is about to appear, since a banner
+     * has no show call.
      */
     public fun onAdDisplayed(format: ChartboostAdFormat) {}
 

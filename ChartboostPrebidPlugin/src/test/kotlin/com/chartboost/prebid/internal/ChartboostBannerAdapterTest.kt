@@ -453,9 +453,9 @@ class ChartboostBannerAdapterTest {
     }
 
     @Test
-    fun `event listener is notified of display on the first impression`() {
+    fun `event listener is notified of display when the banner is about to appear`() {
         val events = mockk<ChartboostPrebidEventListener>(relaxed = true)
-        loadedAdapter(eventListener = events).onImpressionRecorded(bannerAdView)
+        loadedAdapter(eventListener = events).onAdWillAppear(bannerAdView)
         verify { events.onAdDisplayed(ChartboostAdFormat.BANNER) }
     }
 
@@ -467,16 +467,16 @@ class ChartboostBannerAdapterTest {
     }
 
     @Test
-    fun `impression reports displayed`() {
-        loadedAdapter().onImpressionRecorded(bannerAdView)
+    fun `onAdWillAppear reports displayed`() {
+        loadedAdapter().onAdWillAppear(bannerAdView)
         verify { listener.onAdDisplayed() }
     }
 
     @Test
-    fun `repeated impressions report displayed only once`() {
+    fun `repeated onAdWillAppear calls report displayed only once`() {
         val adapter = loadedAdapter()
-        adapter.onImpressionRecorded(bannerAdView)
-        adapter.onImpressionRecorded(bannerAdView)
+        adapter.onAdWillAppear(bannerAdView)
+        adapter.onAdWillAppear(bannerAdView)
         verify(exactly = 1) { listener.onAdDisplayed() }
     }
 
@@ -487,10 +487,9 @@ class ChartboostBannerAdapterTest {
     }
 
     @Test
-    fun `will appear, modal and app left reach no Prebid listener`() {
+    fun `modal and app left reach no Prebid listener`() {
         // Prebid's DisplayViewListener has no matching events, so these are only logged.
         val adapter = loadedAdapter()
-        adapter.onAdWillAppear(bannerAdView)
         adapter.onModalPresented(bannerAdView)
         adapter.onModalDismissed(bannerAdView)
         adapter.onAppLeft(bannerAdView)
@@ -518,10 +517,10 @@ class ChartboostBannerAdapterTest {
     }
 
     @Test
-    fun `an impression after destroy is dropped`() {
+    fun `onAdWillAppear after destroy is dropped`() {
         val adapter = loadedAdapter()
         adapter.destroy()
-        adapter.onImpressionRecorded(bannerAdView)
+        adapter.onAdWillAppear(bannerAdView)
         verify(exactly = 0) { listener.onAdDisplayed() }
     }
 
@@ -546,6 +545,18 @@ class ChartboostBannerAdapterTest {
         adapter.destroy()
         mainThread.runAll()
         verify(exactly = 0) { listener.onAdLoaded() }
+    }
+
+    @Test
+    fun `onAdWillAppear queued before destroy does not reach the Prebid listener`() {
+        val mainThread = QueuedMainThread()
+        val adapter = queuedAdapter(mainThread)
+        factory.completeBanner()
+        mainThread.runAll()
+        adapter.onAdWillAppear(bannerAdView) // queued, not run yet
+        adapter.destroy()
+        mainThread.runAll()
+        verify(exactly = 0) { listener.onAdDisplayed() }
     }
 
     @Test
