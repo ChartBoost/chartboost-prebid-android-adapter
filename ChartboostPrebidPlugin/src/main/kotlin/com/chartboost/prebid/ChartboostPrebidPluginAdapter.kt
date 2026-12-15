@@ -62,7 +62,7 @@ internal class ChartboostPrebidPluginAdapter(
     }
 
     override fun registerEventListener(pluginEventListener: PluginEventListener, listenerKey: String) {
-        // Core event interface is identity-only; impressions flow via the interaction delegate. No-op.
+        // Unused: the adapters report through Prebid's own ad listeners. No-op.
     }
 
     override fun unregisterEventListener(listenerKey: String) {

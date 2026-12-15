@@ -35,8 +35,8 @@ import org.prebid.mobile.rendering.bidding.listeners.DisplayViewListener
  * [BannerAdView] as its child once the load succeeds.
  *
  * The banner path has no separate loadAd, so the load starts at construction. "loaded" is reported on load
- * success and "displayed" on impression. The [BannerAdView] renders on its own once it is attached, visible
- * and laid out, so the adapter never asks it to show.
+ * success and "displayed" when the banner is about to appear, a banner's show completion. The [BannerAdView]
+ * renders on its own once it is attached, visible and laid out, so the adapter never asks it to show.
  *
  * Prebid's [destroy] tears the banner down, which it calls from BannerView.destroy(), when a refresh
  * replaces the view, and from MAX. A detached view is torn down after a short delay only if its Activity is
@@ -157,13 +157,10 @@ internal class ChartboostBannerAdapter(
         }
     }
 
-    override fun onAdWillAppear(ad: BannerAdView) {
-        PluginLog.d("banner will appear")
-    }
-
-    override fun onImpressionRecorded(ad: BannerAdView) = mainThread.execute {
+    // A banner has no show call, so Prebid's "displayed" maps to the banner about to appear.
+    override fun onAdWillAppear(ad: BannerAdView) = mainThread.execute {
         if (destroyed.hasFired) return@execute
-        ad.auctionId.takeIf { it.isNotBlank() }?.let { PluginLog.d("banner impression recorded, Chartboost auctionId=$it") }
+        ad.auctionId.takeIf { it.isNotBlank() }?.let { PluginLog.d("banner will appear, Chartboost auctionId=$it") }
         if (displayedLatch.fire()) {
             displayViewListener.onAdDisplayed()
             eventListener?.onAdDisplayed(ChartboostAdFormat.BANNER)

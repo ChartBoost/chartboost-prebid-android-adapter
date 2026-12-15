@@ -105,8 +105,8 @@ routing fallback. All callbacks run on the main thread and take a `ChartboostAdF
 (`BANNER` / `INTERSTITIAL` / `REWARDED`):
 
 - `onAdLoaded(format)`
-- `onAdDisplayed(format)` — the ad became visible. Fires on the Chartboost show event for `INTERSTITIAL` /
-  `REWARDED`, and on the first recorded impression for `BANNER` (banners have no separate show signal).
+- `onAdDisplayed(format)` — fires when the Chartboost show succeeds for `INTERSTITIAL` /
+  `REWARDED`, and when a `BANNER` is about to appear (banners have no show call).
 - `onAdClicked(format)`
 - `onAdFailed(format, error)` — `error` is Prebid's `AdException`. Also fires when a loaded `INTERSTITIAL` /
   `REWARDED` ad expires before `show()`, or fails a `show()` that uses it up. Prebid's own ad unit listener
